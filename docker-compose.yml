@@ -17,6 +17,49 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - bot_network
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: video_analytics_bot
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/video_analytics
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-pro}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - bot_network
+
+  load_data:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: video_analytics_loader
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/video_analytics
+    volumes:
+      - ./data:/app/data
+    command: ["python", "load_data.py", "/app/data/data.json"]
+    profiles:
+      - loader
+    networks:
+      - bot_network
+
+networks:
+  bot_network:
+    driver: bridge
 
 volumes:
   postgres_data:

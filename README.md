@@ -12,6 +12,36 @@ Telegram-бот для аналитики по видео на основе за
 
 ## Установка
 
+### Вариант 1: Docker (рекомендуется)
+
+Самый простой способ - использовать Docker Compose:
+
+1. Клонируйте репозиторий:
+```bash
+cd rlt_bot
+```
+
+2. Создайте файл `.env`:
+```bash
+cp env.example .env
+```
+
+3. Заполните `.env` файл с вашими токенами
+
+4. Запустите все сервисы:
+```bash
+docker-compose up -d
+```
+
+5. Загрузите данные (поместите JSON файл в `data/data.json`):
+```bash
+docker-compose --profile loader up load_data
+```
+
+Подробная документация по Docker: [DOCKER.md](DOCKER.md)
+
+### Вариант 2: Локальная установка
+
 1. Клонируйте репозиторий или создайте проект:
 ```bash
 cd rlt_bot
@@ -107,15 +137,21 @@ python bot.py
 
 ```
 rlt_bot/
-├── bot.py              # Основной файл Telegram-бота
-├── config.py           # Конфигурация приложения
-├── database.py         # Настройка базы данных
-├── models.py           # Модели SQLAlchemy
-├── sql_generator.py    # Генератор SQL-запросов из естественного языка
-├── load_data.py        # Скрипт загрузки данных из JSON
-├── requirements.txt    # Зависимости проекта
-├── env.example         # Пример файла конфигурации
-└── README.md           # Документация
+├── bot.py                      # Основной файл Telegram-бота
+├── config.py                   # Конфигурация приложения
+├── database.py                 # Настройка базы данных
+├── models.py                   # Модели SQLAlchemy
+├── sql_generator.py            # Генератор SQL-запросов из естественного языка
+├── load_data.py                # Скрипт загрузки данных из JSON
+├── requirements.txt            # Зависимости проекта
+├── env.example                 # Пример файла конфигурации
+├── Dockerfile                  # Docker образ для приложения
+├── docker-compose.yml          # Docker Compose конфигурация
+├── entrypoint.sh               # Скрипт инициализации для Docker
+├── .dockerignore               # Исключения для Docker build
+├── DOCKER.md                   # Документация по Docker развертыванию
+├── data/                       # Директория для JSON данных
+└── README.md                   # Документация
 ```
 
 ## Структура базы данных
@@ -151,6 +187,26 @@ rlt_bot/
 2. Создайте новый API ключ
 3. Скопируйте ключ в `.env`
 4. Или используйте токен, предоставленный в `env.example`
+
+## Docker развертывание
+
+Проект полностью готов к развертыванию через Docker Compose. Подробная документация: [DOCKER.md](DOCKER.md)
+
+Быстрый старт:
+```bash
+# 1. Настройте .env файл
+cp env.example .env
+# Заполните TELEGRAM_BOT_TOKEN и GEMINI_API_KEY
+
+# 2. Запустите все сервисы
+docker-compose up -d
+
+# 3. Загрузите данные (поместите JSON в data/data.json)
+docker-compose --profile loader up load_data
+
+# 4. Проверьте логи
+docker-compose logs -f bot
+```
 
 ## Примечания
 

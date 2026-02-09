@@ -1,0 +1,13 @@
+# Пример файла для переопределения настроек docker-compose
+# Скопируйте этот файл в docker-compose.override.yml для локальной разработки
+
+version: '3.8'
+
+services:
+  bot:
+    volumes:
+      - .:/app
+      - ./data:/app/data
+    environment:
+      # Переопределите здесь свои локальные настройки
+      # DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/video_analytics
