@@ -1,6 +1,6 @@
 """Модуль для генерации SQL-запросов из естественного языка с помощью LLM."""
-from openai import AsyncOpenAI
-from config import OPENAI_API_KEY, OPENAI_MODEL
+import google.generativeai as genai
+from config import GEMINI_API_KEY, GEMINI_MODEL
 
 
 # Описание схемы базы данных для промпта
@@ -78,8 +78,8 @@ class SQLGenerator:
     """Класс для генерации SQL-запросов из естественного языка."""
     
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=OPENAI_API_KEY)
-        self.model = OPENAI_MODEL
+        genai.configure(api_key=GEMINI_API_KEY)
+        self.model = genai.GenerativeModel(GEMINI_MODEL)
     
     async def generate_sql(self, user_query: str) -> str:
         """
@@ -91,20 +91,34 @@ class SQLGenerator:
         Returns:
             SQL-запрос в виде строки
         """
-        prompt = PROMPT_TEMPLATE + f"\nВопрос: {user_query}\nSQL:"
+        full_prompt = (
+            "Ты эксперт по SQL и PostgreSQL. Генерируй только валидный SQL-запрос без дополнительных объяснений.\n\n"
+            + PROMPT_TEMPLATE
+            + f"\nВопрос: {user_query}\nSQL:"
+        )
         
         try:
-            response = await self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": "Ты эксперт по SQL и PostgreSQL. Генерируй только валидный SQL-запрос без дополнительных объяснений."},
-                    {"role": "user", "content": prompt}
-                ],
-                temperature=0.1,  # Низкая температура для более детерминированных результатов
-                max_tokens=500
-            )
+            # Gemini API синхронный, но мы можем обернуть в executor для асинхронности
+            import asyncio
             
-            sql_query = response.choices[0].message.content.strip()
+            def generate():
+                return self.model.generate_content(
+                    full_prompt,
+                    generation_config=genai.types.GenerationConfig(
+                        temperature=0.1,
+                        max_output_tokens=500,
+                    )
+                )
+            
+            response = await asyncio.to_thread(generate)
+            
+            # Получаем текст из ответа
+            if hasattr(response, 'text'):
+                sql_query = response.text.strip()
+            elif hasattr(response, 'candidates') and response.candidates:
+                sql_query = response.candidates[0].content.parts[0].text.strip()
+            else:
+                raise Exception("Не удалось получить ответ от Gemini API")
             
             # Очищаем SQL от возможных markdown форматирования
             if sql_query.startswith("```sql"):

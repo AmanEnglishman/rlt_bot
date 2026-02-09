@@ -8,7 +8,7 @@ Telegram-бот для аналитики по видео на основе за
 - PostgreSQL
 - aiogram 3.x (асинхронный Telegram Bot API)
 - SQLAlchemy 2.0 (асинхронный ORM)
-- OpenAI API (для генерации SQL-запросов)
+- Google Gemini API (для генерации SQL-запросов)
 
 ## Установка
 
@@ -31,14 +31,36 @@ pip install -r requirements.txt
 ```
 
 4. Настройте PostgreSQL базу данных:
+
+**Вариант 1: Использование Docker (рекомендуется)**
 ```bash
+# Запустите PostgreSQL в Docker
+docker-compose up -d
+
+# База данных будет доступна на localhost:5432
+# Пользователь: postgres, Пароль: postgres, База: video_analytics
+```
+
+**Вариант 2: Локальная установка PostgreSQL**
+```bash
+# Установите PostgreSQL (требуются права sudo)
+sudo apt install postgresql postgresql-contrib
+
+# Запустите сервис
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
 # Создайте базу данных
-createdb video_analytics
+sudo -u postgres createdb video_analytics
 
 # Или через psql:
-psql -U postgres
+sudo -u postgres psql
 CREATE DATABASE video_analytics;
+\q
 ```
+
+**Вариант 3: Удаленная база данных**
+Просто укажите правильный `DATABASE_URL` в файле `.env`
 
 5. Создайте файл `.env` на основе `env.example`:
 ```bash
@@ -49,8 +71,8 @@ cp env.example .env
 ```env
 DATABASE_URL=postgresql+asyncpg://user:password@localhost:5432/video_analytics
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token_here
-OPENAI_API_KEY=your_openai_api_key_here
-OPENAI_MODEL=gpt-4o-mini
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-pro
 ```
 
 ## Использование
@@ -124,11 +146,11 @@ rlt_bot/
 3. Следуйте инструкциям для создания бота
 4. Скопируйте полученный токен в `.env`
 
-### OpenAI API Key
-1. Зарегистрируйтесь на [OpenAI](https://platform.openai.com/)
-2. Перейдите в раздел API Keys
-3. Создайте новый ключ
-4. Скопируйте ключ в `.env`
+### Gemini API Key
+1. Зарегистрируйтесь на [Google AI Studio](https://makersuite.google.com/app/apikey)
+2. Создайте новый API ключ
+3. Скопируйте ключ в `.env`
+4. Или используйте токен, предоставленный в `env.example`
 
 ## Примечания
 
